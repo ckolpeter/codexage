@@ -123,10 +123,19 @@ setTimeout(async () => {
     notes: global.__notes || [],
     pasteWindowAfterClick: (() => {
       // Click the sign-in reminder (if any) and report whether the paste window opened
-      const n = (global.__noteObjs || []).find(x => x.click);
+      const n = (global.__noteObjs || []).find(x => /登入資料即將過期/.test(x.o.title));
       if (!n) return null;
       n.click();
       return global.__windows.some(w => String(w.file || '').endsWith('paste.html') && !w.destroyed);
+    })(),
+    widgetAfterNoteClick: (() => {
+      // Hide the widget, click a usage notification (if any) → the widget is shown again
+      const n = (global.__noteObjs || []).find(x => /%/.test(x.o.title));
+      const w = global.__windows.find(x => String(x.file || '').endsWith('widget.html'));
+      if (!n || !w) return null;
+      w.hide();
+      n.click();
+      return w.isVisible();
     })(),
     electronOk: !!electron.app,
   }));

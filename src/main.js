@@ -601,11 +601,15 @@ function inQuietHours(now = new Date()) {
   return a < b ? cur >= a && cur < b : cur >= a || cur < b;
 }
 
-/** All notifications go through here so quiet hours apply everywhere */
-function notify(opts, onClick) {
+// Recent notifications stay referenced: a garbage-collected one loses its click handler (Windows)
+const liveNotes = [];
+/** All notifications go through here so quiet hours apply everywhere. A click shows the widget unless told otherwise. */
+function notify(opts, onClick = showWidget) {
   if (!Notification.isSupported() || inQuietHours()) return;
   const n = new Notification(opts);
-  if (onClick) n.on('click', onClick);
+  liveNotes.push(n);
+  if (liveNotes.length > 20) liveNotes.shift();
+  n.on('click', () => { const i = liveNotes.indexOf(n); if (i >= 0) liveNotes.splice(i, 1); onClick(); });
   n.show();
 }
 
@@ -801,6 +805,13 @@ function toggleWidget() {
   if (!widget) return createWidget();
   widget.isVisible() ? widget.hide() : widget.showInactive();
   updateTray();
+}
+
+/** Bring the widget into view (e.g. a notification was clicked) */
+function showWidget() {
+  hiddenForFullscreen = false;
+  if (!widget || widget.isDestroyed()) return createWidget();
+  if (!widget.isVisible()) { widget.showInactive(); updateTray(); }
 }
 
 /** Sign-in window for an account (default: the main account) */

@@ -62,6 +62,7 @@ test('weekly-only: tray falls back to the weekly number, notification fires', ()
   assert.equal(r.trayTitle.trim(), '85%');
   assert.match(r.tooltip, /-/);
   assert.equal(r.notes.length, 1); // 85% crossed the 80% threshold once
+  assert.equal(r.widgetAfterNoteClick, true); // clicking it brings back a hidden widget
 });
 
 test('not signed in → auth state and the sign-in window opens', () => {
@@ -94,7 +95,8 @@ test('pasted session about to expire: one reminder, clickable, shown in the widg
   const r = run({ SIGNIN: 'none', PASTE: 'expiring', REFRESH_AGAIN: '1' });
   assert.equal(r.state.status, 'ok');
   assert.ok(r.state.signInExpiresAt > Date.now());
-  const reminders = r.notes.filter(n => n.clickable);
+  const reminders = r.notes.filter(n => /登入資料即將過期/.test(n.title));
+  assert.ok(reminders.every(n => n.clickable));
   assert.equal(reminders.length, 1); // not repeated on the next refresh
   assert.match(reminders[0].body, /chatgpt\.com\/api\/auth\/session/);
   assert.equal(r.pasteWindowAfterClick, true);
