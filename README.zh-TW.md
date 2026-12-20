@@ -25,7 +25,7 @@ Windows · macOS · Linux
 - 自訂通知門檻（預設 80%／95%）、額度重置通知、勿擾時段
 - **多帳號**同時顯示，每個帳號可自訂名稱（螢幕分享時也可遮蔽 email）；系統匣可顯示所有帳號中最高的數字。Business／Enterprise 使用者可選擇工作區
 - 深色／亮色／跟隨系統主題、大小縮放、不透明度、精簡模式、滑鼠穿透
-- 全域快捷鍵（Ctrl+Alt+X）顯示／隱藏；Ctrl+Alt+Shift+X 切換滑鼠穿透
+- 全域快捷鍵（Ctrl+Alt+X，Mac：⌥⌘X）顯示／隱藏；Ctrl+Alt+Shift+X（Mac：⌥⇧⌘X）切換滑鼠穿透
 - 其他程式全螢幕時自動隱藏（Windows，可選）；拖曳時貼齊螢幕邊緣；記住位置
 - 離線或斷線時自動重試
 - 從 GitHub Releases 自動更新
@@ -38,12 +38,17 @@ Windows · macOS · Linux
 | 系統 | 檔案 |
 |---|---|
 | Windows | `Codexage-x.y.z-win-x64.exe`（安裝版）或 `Codexage-x.y.z-win-x64-portable.exe`（免安裝版） |
-| macOS | `Codexage-x.y.z-mac-universal.dmg` |
+| macOS（Intel + Apple Silicon） | `Codexage-x.y.z-mac-universal.dmg` |
 | Linux | `.AppImage` 或 `.deb` |
 
 目前尚未做程式碼簽章：
 - **Windows：** SmartScreen 出現時按「其他資訊 → 仍要執行」
-- **macOS：** 第一次開啟時對 App 按右鍵 →「打開」
+- **macOS：** 打開 .dmg，把 Codexage 拖到「應用程式」。第一次開啟時 macOS 會說無法驗證這個 App：
+  - **macOS 15（Sequoia）以後：** 按「完成」，再到「系統設定 → 隱私權與安全性」，往下捲，在 Codexage 旁按 **「強制打開」**。
+  - **macOS 14 以前：** 對 App 按右鍵 →「打開」→「打開」。
+  - 如果出現 App **「已損毀」**，在「終端機」執行 `xattr -dr com.apple.quarantine /Applications/Codexage.app`，再重新打開。
+
+  Codexage 會出現在**選單列**（Dock 上沒有圖示），圖示旁的數字就是你的用量。
 
 ## 使用方式
 

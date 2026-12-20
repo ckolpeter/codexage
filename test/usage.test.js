@@ -358,3 +358,21 @@ test('redact removes secrets before writing debug files', () => {
   assert.match(r.note, /^\[redacted jwt/);
   assert.doesNotMatch(JSON.stringify(r), /someone@|abc"/);
 });
+
+test('macText: Windows shortcuts become Mac ones in every locale', () => {
+  const { macText, macShortcut } = require('../src/usage');
+  assert.equal(macShortcut('Ctrl+Alt+Shift+X'), '⌥⇧⌘X');
+  assert.equal(macText('Select all (Ctrl+A), copy (Ctrl+C)'), 'Select all (⌘A), copy (⌘C)');
+  assert.equal(macText('e.g. CommandOrControl+Alt+X (Ctrl+Alt+X on Windows). Ctrl+Alt+Shift+X toggles.'),
+    'e.g. CommandOrControl+Alt+X (⌥⌘X). ⌥⇧⌘X toggles.');
+  assert.equal(macText('例如 CommandOrControl+Alt+X（Windows 為 Ctrl+Alt+X）。'), '例如 CommandOrControl+Alt+X（⌥⌘X）。');
+  assert.equal(macText('(Chrome / Edge: Strg+Umschalt+N)'), '(Chrome / Edge: ⇧⌘N)');
+  assert.equal(macText('(Chrome / Edge : Ctrl+Maj+N)'), '(Chrome / Edge : ⇧⌘N)');
+  assert.equal(macText('No shortcut here'), 'No shortcut here');
+  // No locale string keeps a Windows shortcut on a Mac
+  const dir = require('path').join(__dirname, '..', 'src', 'locales');
+  for (const f of require('fs').readdirSync(dir)) {
+    const d = JSON.parse(require('fs').readFileSync(require('path').join(dir, f), 'utf8'));
+    for (const [k, v] of Object.entries(d)) assert.doesNotMatch(macText(v), /\b(Ctrl|Strg)\+|Windows/, `${f} ${k}`);
+  }
+});

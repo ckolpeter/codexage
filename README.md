@@ -25,7 +25,7 @@ Windows · macOS · Linux
 - Notifications at custom thresholds (default 80% / 95%) and when a limit resets, with quiet hours
 - **Multiple accounts** in one widget, each with its own name (or a masked email for screen sharing); the tray can show the highest of all accounts. Workspace picker for Business / Enterprise users
 - Dark / light / system theme, size scaling, opacity, compact mode, click-through mode
-- Global hotkey (Ctrl+Alt+X) to show/hide; Ctrl+Alt+Shift+X toggles click-through
+- Global hotkey (Ctrl+Alt+X, Mac: ⌥⌘X) to show/hide; Ctrl+Alt+Shift+X (Mac: ⌥⇧⌘X) toggles click-through
 - Auto-hide while another app is full screen (Windows, optional); snaps to screen edges; remembers its position
 - Retries automatically when offline or the network drops
 - Auto-update from GitHub Releases
@@ -38,12 +38,17 @@ Download the latest build from [Releases](../../releases):
 | OS | File |
 |---|---|
 | Windows | `Codexage-x.y.z-win-x64.exe` (installer) or `Codexage-x.y.z-win-x64-portable.exe` (portable) |
-| macOS | `Codexage-x.y.z-mac-universal.dmg` |
+| macOS (Intel + Apple Silicon) | `Codexage-x.y.z-mac-universal.dmg` |
 | Linux | `.AppImage` or `.deb` |
 
 Builds are not code-signed yet:
 - **Windows:** in SmartScreen, click *More info → Run anyway*
-- **macOS:** right-click the app → *Open* (first launch only)
+- **macOS:** open the .dmg and drag Codexage into Applications. On first launch macOS says it can't verify the app:
+  - **macOS 15 (Sequoia) and later:** click *Done*, then open *System Settings → Privacy & Security*, scroll down and click **Open Anyway** next to Codexage.
+  - **macOS 14 and earlier:** right-click the app → *Open* → *Open*.
+  - If it says the app **is damaged**, run `xattr -dr com.apple.quarantine /Applications/Codexage.app` in Terminal, then open it again.
+
+  Codexage lives in the **menu bar** (no Dock icon); the number next to its icon is your usage.
 
 ## Usage
 

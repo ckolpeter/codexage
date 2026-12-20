@@ -99,7 +99,10 @@ function saveConfig() {
 const LOCALE_DIR = path.join(__dirname, 'locales');
 const LOCALES = {};
 for (const f of fs.readdirSync(LOCALE_DIR).filter(f => f.endsWith('.json'))) {
-  LOCALES[f.replace(/\.json$/, '')] = JSON.parse(fs.readFileSync(path.join(LOCALE_DIR, f), 'utf8'));
+  const dict = JSON.parse(fs.readFileSync(path.join(LOCALE_DIR, f), 'utf8'));
+  // macOS: show ⌘ / ⌥ / ⇧ shortcuts instead of Ctrl+Alt+…
+  if (process.platform === 'darwin') for (const k of Object.keys(dict)) dict[k] = usage.macText(dict[k]);
+  LOCALES[f.replace(/\.json$/, '')] = dict;
 }
 const FALLBACK = 'en';
 let lang = FALLBACK;

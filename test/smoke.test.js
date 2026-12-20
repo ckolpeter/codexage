@@ -263,6 +263,14 @@ test('tray menu lists every account; a click opens its history', () => {
   assert.equal(r.menuClick, 'work@example.com'); // history opens on that account
 });
 
+test('macOS: shortcuts in the UI and menus use ⌘ ⌥ ⇧', () => {
+  const mac = run({ SIM_PLATFORM: 'darwin' });
+  assert.equal(mac.i18n.dict['p.step3'], '全選（⌘A）、複製（⌘C），貼到下面。');
+  assert.ok(mac.menu.includes('滑鼠穿透（切換：⌥⇧⌘X）'), mac.menu.join(' | '));
+  const win = run({ SIM_PLATFORM: 'win32' });
+  assert.equal(win.i18n.dict['p.step3'], '全選（Ctrl+A）、複製（Ctrl+C），貼到下面。');
+});
+
 test('tray: other accounts in the tooltip; highest of all accounts only when asked', () => {
   const acct = [{ partition: 'persist:chatgpt-acct-x', email: '' }];
   const base = { FIXTURE_OTHER: FIX('usage-weekly-only.json'), SIM_PLATFORM: 'darwin' };

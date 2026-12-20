@@ -118,6 +118,7 @@ setTimeout(async () => {
     languages: settings.languages.length, thresholds: after.config.notifyThresholds, signIn: settings.signIn,
     reqs: global.__reqs, paste, workspaces, history, clip, google, openHistory,
     menu: (global.__menu?.t || []).map(i => i.label || i.type), menuClick,
+    i18n: await ipc['i18n'](),
     pastedStored: fs.existsSync(pastedFile) ? fs.readFileSync(pastedFile, 'utf8') : null,
     loginWindows: global.__windows.filter(w => String(w.url || '').includes('/auth/login')).length,
     notes: global.__notes || [],

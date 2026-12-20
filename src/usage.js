@@ -443,7 +443,33 @@ function redact(v, key = '') {
   return v;
 }
 
+// ---------------------------------------------------------------- macOS shortcut text
+// Modifier names as the locales write them (German: Strg / Umschalt, French: Maj)
+const MAC_KEYS = { Ctrl: '⌘', Strg: '⌘', Alt: '⌥', Shift: '⇧', Umschalt: '⇧', Maj: '⇧' };
+const MAC_ORDER = '⌃⌥⇧⌘'; // Apple's modifier order
+/** "Ctrl+Alt+Shift+X" → "⌥⇧⌘X" (Ctrl = CommandOrControl = ⌘ on a Mac) */
+function macShortcut(combo) {
+  const parts = combo.split('+');
+  const key = parts.pop();
+  return parts.map(p => MAC_KEYS[p] || p).sort((a, b) => MAC_ORDER.indexOf(a) - MAC_ORDER.indexOf(b)).join('') + key;
+}
+const COMBO = /\b(?:Ctrl|Strg)\+(?:(?:Alt|Shift|Umschalt|Maj)\+)*[A-Z0-9]\b/g;
+/**
+ * UI text for macOS: Windows shortcuts become Mac ones, and a "(Ctrl+Alt+X on Windows)" note
+ * becomes "(⌥⌘X)" — in any language, since every locale puts "Windows" in that parenthesis.
+ */
+function macText(s) {
+  if (typeof s !== 'string' || !/\b(?:Ctrl|Strg)\+/.test(s)) return s;
+  return s
+    .replace(/([（(])[^（()）]*Windows[^（()）]*[)）]/g, (m, open) => {
+      const combo = m.match(COMBO)?.[0];
+      return combo ? `${open}${macShortcut(combo)}${open === '（' ? '）' : ')'}` : m;
+    })
+    .replace(COMBO, macShortcut);
+}
+
 module.exports = {
+  macText, macShortcut,
   normalize, addEta, hasUsage, classify, planName, pctOf,
   jwtPayload, tokenExpiry, expiryReminder, resetsOf, parseResetCredits, blockedOf, spendLimitOf,
   modelsUnavailableOf, prettyModel, isoOf, maskEmail, accountName, parseCodexAuth, parsePastedSession, parseAccountsCheck, redact,

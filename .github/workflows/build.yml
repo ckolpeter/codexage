@@ -57,12 +57,29 @@ jobs:
           CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
         run: |
           # 沒有憑證時 CSC_LINK 會是空字串，electron-builder 會把它當成專案資料夾去簽章 → 「not a file」
-          if [ -z "$CSC_LINK" ]; then unset CSC_LINK CSC_KEY_PASSWORD; fi
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            npx electron-builder ${{ matrix.target }} --publish always
-          else
-            npx electron-builder ${{ matrix.target }} --publish never
+          EXTRA=()
+          if [ -z "$CSC_LINK" ]; then
+            unset CSC_LINK CSC_KEY_PASSWORD
+            # macOS 沒有憑證時改用 ad-hoc 簽章：完全沒簽章的 App 在 Apple Silicon 上下載後會被說「已損毀」而打不開
+            # （hardened runtime 只有公證才需要，ad-hoc 開著反而會讓 Electron 啟動失敗）
+            if [ "${{ matrix.target }}" = "--mac" ]; then EXTRA=(-c.mac.identity=- -c.mac.hardenedRuntime=false); fi
           fi
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            npx electron-builder ${{ matrix.target }} "${EXTRA[@]}" --publish always
+          else
+            npx electron-builder ${{ matrix.target }} "${EXTRA[@]}" --publish never
+          fi
+
+      # macOS：確認 App 的簽章完整（ad-hoc 或正式憑證），簽章壞掉就讓建置失敗，不發佈打不開的版本
+      - name: Verify macOS signature
+        if: ${{ matrix.target == '--mac' }}
+        shell: bash
+        run: |
+          app=$(find dist -maxdepth 2 -name '*.app' -type d | head -1)
+          echo "App: $app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          codesign -dv "$app" 2>&1 | grep -E 'Identifier|Format|Signature|TeamIdentifier'
+          lipo -archs "$app/Contents/MacOS/Codexage"
 
       - name: Upload artifacts
         if: ${{ !startsWith(github.ref, 'refs/tags/') }}
